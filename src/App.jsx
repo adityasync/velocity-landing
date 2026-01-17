@@ -7,54 +7,22 @@ const USER_LOGO_PATH = "/logo.png";
 
 // --- Components ---
 
-const Navbar = ({ lightsOn, toggleLights }) => (
-  <nav className="fixed top-0 left-0 right-0 z-50 flex justify-between items-center px-6 py-5 md:px-10 md:py-6">
-    {/* Left: Logo */}
-    <div className="flex items-center gap-4">
-      <div className="relative group">
-        <div className="absolute -inset-2 bg-red-600/30 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
-        <div className="h-8 md:h-10 flex items-center relative">
-          <img
-            src={USER_LOGO_PATH}
-            alt="Aditya Racing Logo"
-            className="h-full w-auto object-contain"
-            onError={(e) => {
-              e.target.onerror = null;
-              e.target.style.display = 'none';
-              e.target.nextElementSibling.style.display = 'flex';
-            }}
-          />
-          {/* Fallback */}
-          <div style={{ display: 'none' }} className="items-center gap-2 font-black italic text-xl tracking-tighter uppercase text-white">
-            <Flag className="w-5 h-5 text-red-500" />
-            <span>Aditya</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    {/* Center: LIGHTS Toggle Button - NOW VISIBLE */}
-    <motion.button
-      initial={{ opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.3 }}
-      onClick={toggleLights}
-      className={`px-6 py-2.5 rounded-full border-2 flex items-center gap-3 cursor-pointer transition-all duration-300 font-mono text-xs tracking-widest uppercase
-        ${lightsOn
-          ? 'border-red-500 text-red-500 bg-red-500/10 hover:bg-red-500/20'
-          : 'border-white/30 text-white bg-white/10 hover:bg-white/20'
-        }`}
-    >
-      {lightsOn ? <Lightbulb size={16} /> : <LightbulbOff size={16} />}
-      <span className="font-bold">{lightsOn ? 'LIGHTS ON' : 'STEALTH'}</span>
-    </motion.button>
-
-    {/* Right: Status */}
-    <div className="hidden md:flex items-center gap-3 text-[10px] font-mono tracking-widest text-neutral-400">
-      <div className={`w-2 h-2 rounded-full ${lightsOn ? 'bg-green-500 shadow-[0_0_8px_#22c55e]' : 'bg-red-500'}`} />
-      <span>{lightsOn ? 'ONLINE' : 'STEALTH'}</span>
-    </div>
-  </nav>
+// Floating Lights Toggle Button (replaces navbar)
+const LightsToggle = ({ lightsOn, toggleLights }) => (
+  <motion.button
+    initial={{ opacity: 0, y: -10 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ delay: 0.3 }}
+    onClick={toggleLights}
+    className={`fixed top-6 right-6 z-50 px-6 py-2.5 rounded-full border-2 flex items-center gap-3 cursor-pointer transition-all duration-300 font-mono text-xs tracking-widest uppercase
+      ${lightsOn
+        ? 'border-red-500 text-red-500 bg-red-500/10 hover:bg-red-500/20 backdrop-blur-sm'
+        : 'border-white/30 text-white bg-white/10 hover:bg-white/20 backdrop-blur-sm'
+      }`}
+  >
+    {lightsOn ? <Lightbulb size={16} /> : <LightbulbOff size={16} />}
+    <span className="font-bold">{lightsOn ? 'LIGHTS ON' : 'STEALTH'}</span>
+  </motion.button>
 );
 
 const Background = ({ lightsOn }) => (
@@ -227,32 +195,87 @@ const Hero = ({ lightsOn }) => {
   return (
     <div className="relative z-10 min-h-[100dvh] w-full flex flex-col items-center justify-center px-6 md:px-12 lg:px-20 pt-24 pb-20">
 
-      {/* Main Name - CENTERED */}
+      {/* Main Text with Faded Logo Background - CENTERED */}
       <motion.div
         className="relative mb-24 md:mb-40"
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8 }}
       >
-        <h1
-          className={`text-[18vw] md:text-[14vw] leading-none font-black italic tracking-tighter text-transparent bg-clip-text select-none transition-all duration-1000 text-center
-            ${lightsOn
-              ? 'bg-gradient-to-b from-white via-white to-neutral-500'
-              : 'bg-gradient-to-b from-neutral-700 to-neutral-900'
-            }`}
+        {/* Faded Logo Behind Text */}
+        <motion.div
+          className="absolute inset-0 flex items-center justify-center pointer-events-none"
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{
+            opacity: lightsOn ? 0.08 : 0.03,
+            scale: 1
+          }}
+          transition={{ duration: 1.2 }}
         >
-          ADITYA
-        </h1>
+          <img
+            src={USER_LOGO_PATH}
+            alt=""
+            className="w-[80vw] md:w-[60vw] max-w-[800px] h-auto object-contain filter blur-[2px]"
+            style={{
+              maskImage: 'radial-gradient(ellipse at center, black 30%, transparent 70%)',
+              WebkitMaskImage: 'radial-gradient(ellipse at center, black 30%, transparent 70%)'
+            }}
+          />
+        </motion.div>
+
+        {/* Main Text with Animation */}
+        <motion.h1
+          className={`relative text-[12vw] md:text-[10vw] lg:text-[8vw] leading-none font-black italic tracking-tighter select-none text-center uppercase
+            ${lightsOn
+              ? 'text-white'
+              : 'text-neutral-700'
+            }`}
+          style={{
+            textShadow: lightsOn
+              ? '0 0 60px rgba(255,255,255,0.3), 0 0 120px rgba(255,255,255,0.1)'
+              : 'none'
+          }}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.2 }}
+        >
+          {/* Animated glow pulse */}
+          <motion.span
+            className="relative inline-block"
+            animate={{
+              opacity: lightsOn ? [0.9, 1, 0.9] : 0.5
+            }}
+            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+          >
+            In Development
+          </motion.span>
+        </motion.h1>
 
         {/* Stealth Outline */}
         {!lightsOn && (
           <h1
-            className="absolute inset-0 text-[18vw] md:text-[14vw] leading-none font-black italic tracking-tighter text-transparent select-none pointer-events-none text-center"
+            className="absolute inset-0 text-[12vw] md:text-[10vw] lg:text-[8vw] leading-none font-black italic tracking-tighter text-transparent select-none pointer-events-none text-center uppercase"
             style={{ WebkitTextStroke: '1px #333' }}
           >
-            ADITYA
+            In Development
           </h1>
         )}
+
+        {/* Animated underline accent */}
+        <motion.div
+          className="flex justify-center mt-6"
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: 1 }}
+          transition={{ duration: 0.8, delay: 0.6 }}
+        >
+          <motion.div
+            className={`h-1 w-32 md:w-48 rounded-full ${lightsOn ? 'bg-gradient-to-r from-transparent via-red-600 to-transparent' : 'bg-neutral-800'}`}
+            animate={{
+              opacity: [0.5, 1, 0.5],
+            }}
+            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+          />
+        </motion.div>
       </motion.div>
 
       {/* Two Column Layout: Left (Text + Socials) | Right (Game) - Same Line */}
@@ -328,7 +351,7 @@ const App = () => {
   return (
     <div className={`min-h-[100dvh] font-sans selection:bg-red-500/30 text-white overflow-x-hidden relative transition-colors duration-700 ${lightsOn ? 'bg-neutral-950' : 'bg-black'}`}>
       <Background lightsOn={lightsOn} />
-      <Navbar lightsOn={lightsOn} toggleLights={() => setLightsOn(!lightsOn)} />
+      <LightsToggle lightsOn={lightsOn} toggleLights={() => setLightsOn(!lightsOn)} />
       <Hero lightsOn={lightsOn} />
 
       {/* Footer Ticker */}
