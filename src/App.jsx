@@ -77,117 +77,6 @@ const Background = ({ lightsOn }) => (
   </div>
 );
 
-// --- Game Logic: F1 Style Reaction Timer ---
-
-const ReactionGame = ({ lightsOn }) => {
-  const [gameState, setGameState] = useState('idle');
-  const [lights, setLights] = useState(0);
-  const [startTime, setStartTime] = useState(0);
-  const [reactionTime, setReactionTime] = useState(null);
-  const [bestTime, setBestTime] = useState(null);
-  const timeoutRef = useRef(null);
-
-  const startGame = () => {
-    if (gameState === 'waiting' || gameState === 'ready') return;
-
-    setGameState('waiting');
-    setLights(0);
-    setReactionTime(null);
-
-    let currentLight = 0;
-    const lightInterval = setInterval(() => {
-      currentLight++;
-      setLights(currentLight);
-      if (currentLight === 5) {
-        clearInterval(lightInterval);
-        setGameState('ready');
-
-        const randomDelay = 1000 + Math.random() * 3000;
-        timeoutRef.current = setTimeout(() => {
-          setLights(0);
-          setStartTime(Date.now());
-          setGameState('go');
-        }, randomDelay);
-      }
-    }, 1000);
-
-    return () => clearInterval(lightInterval);
-  };
-
-  const handleClick = () => {
-    if (gameState === 'waiting' || gameState === 'ready') {
-      clearTimeout(timeoutRef.current);
-      setGameState('false-start');
-      setLights(0);
-    } else if (gameState === 'go') {
-      const end = Date.now();
-      const time = end - startTime;
-      setReactionTime(time);
-      if (!bestTime || time < bestTime) setBestTime(time);
-      setGameState('finished');
-    } else {
-      startGame();
-    }
-  };
-
-  useEffect(() => {
-    if (gameState === 'idle') setLights(0);
-  }, [gameState]);
-
-  return (
-    <motion.div
-      animate={{ opacity: lightsOn ? 1 : 0.5, filter: lightsOn ? 'blur(0px)' : 'grayscale(100%)' }}
-      transition={{ duration: 0.5 }}
-      className="w-full max-w-sm mx-auto bg-neutral-900/60 backdrop-blur-md border border-white/10 p-6 rounded-2xl shadow-2xl"
-    >
-      <div className="flex justify-between items-center mb-6">
-        <h3 className="text-white/60 text-xs font-mono tracking-widest uppercase">Launch Control</h3>
-        {bestTime && <span className="text-yellow-500 text-xs font-mono">BEST: {bestTime}MS</span>}
-      </div>
-
-      {/* Lights Container */}
-      <div className="bg-black p-4 rounded-xl border border-neutral-800 flex justify-between gap-2 mb-6 shadow-inner">
-        {[1, 2, 3, 4, 5].map((i) => (
-          <div key={i} className="flex-1 aspect-square rounded-full bg-neutral-900 relative overflow-hidden">
-            <motion.div
-              className={`absolute inset-0 rounded-full ${lights >= i ? 'bg-red-600 shadow-[0_0_20px_rgba(220,38,38,0.8)]' : 'bg-neutral-800'}`}
-              initial={false}
-              animate={{ opacity: lights >= i ? 1 : 0.2 }}
-            />
-          </div>
-        ))}
-      </div>
-
-      {/* Interactive Area */}
-      <button
-        onClick={handleClick}
-        className={`w-full h-28 rounded-xl flex flex-col items-center justify-center transition-all duration-200 border-2
-          ${gameState === 'idle' ? 'border-white/20 hover:bg-white/5 text-white' : ''}
-          ${gameState === 'waiting' || gameState === 'ready' ? 'border-red-500/30 bg-red-950/20 text-red-500' : ''}
-          ${gameState === 'go' ? 'border-green-500 bg-green-500 text-black scale-[1.02]' : ''}
-          ${gameState === 'finished' ? 'border-white/20 bg-neutral-800 text-white' : ''}
-          ${gameState === 'false-start' ? 'border-red-500 bg-red-500 text-white' : ''}
-        `}
-      >
-        <span className="text-xl font-black italic uppercase tracking-tighter">
-          {gameState === 'idle' && "Start Engine"}
-          {(gameState === 'waiting' || gameState === 'ready') && "Wait for lights out..."}
-          {gameState === 'go' && "LAUNCH!"}
-          {gameState === 'finished' && `${reactionTime}ms`}
-          {gameState === 'false-start' && "JUMP START!"}
-        </span>
-
-        {gameState === 'finished' && <span className="text-xs mt-2 opacity-60 font-mono">Click to race again</span>}
-        {gameState === 'false-start' && <span className="text-xs mt-2 opacity-80 font-mono">Too early! Click to reset</span>}
-      </button>
-
-      <div className="mt-4 flex items-center justify-center gap-2 text-xs text-neutral-500 font-mono">
-        <Zap className="w-3 h-3" />
-        <span>REFLEX TEST MODULE</span>
-      </div>
-    </motion.div>
-  );
-};
 
 // --- Main Hero Section ---
 
@@ -197,7 +86,7 @@ const Hero = ({ lightsOn }) => {
 
       {/* Main Text with Faded Logo Background - CENTERED */}
       <motion.div
-        className="relative mb-24 md:mb-40"
+        className="relative mb-32 md:mb-48 lg:mb-56"
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8 }}
@@ -207,7 +96,7 @@ const Hero = ({ lightsOn }) => {
           className="absolute inset-0 flex items-center justify-center pointer-events-none"
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{
-            opacity: lightsOn ? 0.08 : 0.03,
+            opacity: lightsOn ? 0.15 : 0.05,
             scale: 1
           }}
           transition={{ duration: 1.2 }}
@@ -278,43 +167,31 @@ const Hero = ({ lightsOn }) => {
         </motion.div>
       </motion.div>
 
-      {/* Two Column Layout: Left (Text + Socials) | Right (Game) - Same Line */}
-      <div className="w-full max-w-6xl grid md:grid-cols-2 gap-12 md:gap-20 items-center">
-
-        {/* LEFT COLUMN: Coming Soon + Socials */}
-        <motion.div
-          className="order-2 md:order-1 text-center md:text-left"
-          initial={{ opacity: 0, x: -30 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.3, duration: 0.8 }}
+      {/* Coming Soon + Socials - Left aligned */}
+      <motion.div
+        className="w-full max-w-6xl text-center md:text-left"
+        initial={{ opacity: 0, x: -30 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ delay: 0.3, duration: 0.8 }}
+      >
+        <motion.h2
+          className={`text-3xl md:text-5xl font-bold italic mb-4 transition-colors duration-700 ${lightsOn ? 'text-white' : 'text-neutral-700'}`}
+          animate={{ opacity: [0.8, 1, 0.8] }}
+          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
         >
-          <h2 className={`text-3xl md:text-5xl font-bold italic mb-4 transition-colors duration-700 ${lightsOn ? 'text-white' : 'text-neutral-700'}`}>
-            Coming <span className="text-red-600">Soon</span>.
-          </h2>
-          <p className={`text-base md:text-lg leading-relaxed mb-8 max-w-md transition-colors duration-700 ${lightsOn ? 'text-neutral-400' : 'text-neutral-800'}`}>
-            We are fine-tuning the engine. A premium digital experience is currently on the assembly line.
-          </p>
+          Coming <span className="text-red-600">Soon</span>.
+        </motion.h2>
+        <p className={`text-base md:text-lg leading-relaxed mb-8 max-w-md transition-colors duration-700 ${lightsOn ? 'text-neutral-400' : 'text-neutral-800'}`}>
+          Something awesome is brewing. Stay tuned for a next-level experience.
+        </p>
 
-          {/* Social Links */}
-          <div className={`flex gap-4 justify-center md:justify-start transition-opacity duration-700 ${lightsOn ? 'opacity-100' : 'opacity-30'}`}>
-            <SocialLink icon={<Twitter />} href="#" />
-            <SocialLink icon={<Instagram />} href="#" />
-            <SocialLink icon={<Github />} href="#" />
-            <SocialLink icon={<Mail />} href="#" />
-          </div>
-        </motion.div>
-
-        {/* RIGHT COLUMN: Launch Control Game */}
-        <motion.div
-          className="order-1 md:order-2 w-full flex justify-center md:justify-end"
-          initial={{ opacity: 0, x: 30 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.5, duration: 0.8 }}
-        >
-          <ReactionGame lightsOn={lightsOn} />
-        </motion.div>
-
-      </div>
+        {/* Social Links */}
+        <div className={`flex gap-4 justify-center md:justify-start transition-opacity duration-700 ${lightsOn ? 'opacity-100' : 'opacity-30'}`}>
+          <SocialLink icon={<Twitter />} href="#" />
+          <SocialLink icon={<Github />} href="#" />
+          <SocialLink icon={<Mail />} href="#" />
+        </div>
+      </motion.div>
     </div>
   );
 };
@@ -322,12 +199,14 @@ const Hero = ({ lightsOn }) => {
 // --- Helpers ---
 
 const SocialLink = ({ icon, href }) => (
-  <a
+  <motion.a
     href={href}
-    className="p-3 rounded-full border border-neutral-700 text-neutral-400 hover:text-white hover:border-red-500 hover:bg-red-500/10 transition-all duration-300"
+    className="p-3 rounded-full border border-neutral-700 text-neutral-400 hover:text-white hover:border-red-500 hover:bg-red-500/20 transition-all duration-300 hover:shadow-[0_0_20px_rgba(239,68,68,0.3)]"
+    whileHover={{ scale: 1.15, y: -3 }}
+    whileTap={{ scale: 0.95 }}
   >
     {React.cloneElement(icon, { size: 20 })}
-  </a>
+  </motion.a>
 );
 
 const TickerContent = () => (
@@ -336,7 +215,7 @@ const TickerContent = () => (
     animate={{ x: "-100%" }}
     transition={{ repeat: Infinity, duration: 25, ease: "linear" }}
   >
-    {['LAUNCHING 2026', 'VANCT DOMAIN', 'PREMIUM DESIGN', 'REACT POWERED', 'ADITYA PORTFOLIO', 'HIGH PERFORMANCE'].map((text, i) => (
+    {['LAUNCHING 2026', 'IN DEVELOPMENT', 'PREMIUM DESIGN', 'REACT POWERED', 'STAY TUNED', 'HIGH PERFORMANCE'].map((text, i) => (
       <div key={i} className="flex items-center gap-4 text-xs font-mono text-neutral-500 tracking-widest uppercase">
         <span>{text}</span>
         <div className="w-1 h-1 bg-red-600 rounded-full" />
