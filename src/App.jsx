@@ -229,7 +229,7 @@ const Hero = ({ lightsOn }) => {
 
       {/* Main Name - CENTERED */}
       <motion.div
-        className="relative mb-16 md:mb-20"
+        className="relative mb-24 md:mb-40"
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8 }}
